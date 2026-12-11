@@ -15,12 +15,12 @@
 
 ### 官方 Raw 直连地址
 ```text
-https://raw.githubusercontent.com/tqsmmm/shadowrocket-rules/main/lazy_group.conf
+https://raw.githubusercontent.com/tqsmmm/shadowrocket-rules/master/lazy_group.conf
 ```
 
 ### 国内镜像加速地址（推荐国内网络直接拉取）
 ```text
-https://ghproxy.net/https://raw.githubusercontent.com/tqsmmm/shadowrocket-rules/main/lazy_group.conf
+https://ghproxy.net/https://raw.githubusercontent.com/tqsmmm/shadowrocket-rules/master/lazy_group.conf
 ```
 
 4. 点击 **下载** 并选中该配置即可生效。
