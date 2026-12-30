@@ -34,12 +34,22 @@ https://ghproxy.net/https://raw.githubusercontent.com/tqsmmm/shadowrocket-rules/
 - 在 **跳过代理的 Wi-Fi 列表（Exclude Wi-Fi）** 中填入 **家里 Wi-Fi SSID** 与 **`ZTE-F50-OpenWrt`**；
 - 外出切回 5G/蜂窝或外部 Wi-Fi 时自动拉起 Shadowrocket，回到家里或连上 F50 自动断开让透明代理接管。
 
+### 4. 单开 Shadowrocket 同时连 Tailscale 内网（解决 iOS 双 VPN 冲突）
+iOS 同一时间只允许开启一个个人 VPN。如需外出时**同时上 YouTube/AI + 访问家里/单位 Tailscale 内网**：
+1. 关闭官方 Tailscale App；
+2. 在 Shadowrocket 首页点右上角 **`+`** → 类型选 **`Tailscale`**（备注包含 `Tailscale` 字样，如 `Tailscale`）→ 登录/填入你的 Tailscale 凭证并保存；
+3. 进入配置策略组 **`内网回连`**，点选刚添加的 `Tailscale` 节点即可。
+   - `100.64.0.0/10`、`*.ts.net`、`192.168.100.0/24`、`192.168.77.0/24` 自动走 `内网回连`；
+   - `tailscale.com` / `tailscale.io` 控制面与 DERP 直连防绕路；
+   - 其余外部 Wi-Fi 局域网（如 `192.168.1.x`）仍直连，YouTube / AI 照常走机场节点。
+
 ---
 
 ## 🎯 核心分流设计
 
 | 策略分组 | 覆盖服务 / 规则 | 默认通道 |
 | :--- | :--- | :--- |
+| **内网回连** | Tailscale (`100.64.0.0/10`、`*.ts.net`)、家里 (`192.168.100.0/24`)、单位 F50 (`192.168.77.0/24`) | `内网回连`（匹配内置 `Tailscale`/`WireGuard` 节点，可切 `DIRECT`） |
 | **OpenAI** | ChatGPT、`chat.com`、`sora.com`、`oaistatic.com`、`oaiusercontent.com` 等 | `OpenAI节点` (`g:oai`) |
 | **Anthropic** | Claude 网页端及 API、`claude.com`、`claud.de`、`claudeusercontent.com` 等 | `Anthropic节点` (`g:ant`) |
 | **Gemini** | Google Gemini、Antigravity (AGY)、DeepMind、CloudCode / `generativelanguage` | `Gemini节点` (`g:gem`) |
@@ -67,7 +77,7 @@ https://ghproxy.net/https://raw.githubusercontent.com/tqsmmm/shadowrocket-rules/
 - **DoH / 系统 DNS 分离**：腾讯/阿里 DoH 搭配 `dns-direct-system = true`，2 秒超时回退系统 DNS，不绕开内网解析。
 - **WebRTC 防泄露**：内置 STUN 伪造响应（`1.1.1.1` / `::1`）。
 - **QUIC 优化**：针对代理流量屏蔽 UDP 443（`block-quic = all-proxy`），回退 HTTP/2 防止国际 UDP 限速丢包。
-- **Tailscale / 局域网旁路**：`tun-excluded-routes` 放行 `100.64.0.0/10` 与私有网段。
+- **内网与 Tailscale 精细分流**：`tun-excluded-routes` 放开 `100.64.0.0/10` 与 `192.168.0.0/16`，由 `[Rule]` 精准区分内网回连与其他局域网直连。
 
 ---
 
